@@ -1,38 +1,50 @@
-const { REST, Routes, SlashCommandBuilder } = require('discord.js');
-require('dotenv').config();
+const { REST, Routes } = require('discord.js');
+const { clientId, guildId, token } = require('./config.json');
 
 const commands = [
-    new SlashCommandBuilder()
-        .setName('poll')
-        .setDescription('Creates a new poll.')
-        .addStringOption(option =>
-            option.setName('question')
-                .setDescription('The question for the poll.')
-                .setRequired(true))
-        .addStringOption(option => option.setName('opt1').setDescription('Option 1').setRequired(true))
-        .addStringOption(option => option.setName('opt2').setDescription('Option 2').setRequired(true))
-        .addStringOption(option => option.setName('opt3').setDescription('Option 3'))
-        .addStringOption(option => option.setName('opt4').setDescription('Option 4'))
-        .addStringOption(option => option.setName('opt5').setDescription('Option 5')),
-    new SlashCommandBuilder()
-        .setName('results')
-        .setDescription('Shows the results of the current poll.'),
-]
-    .map(command => command.toJSON());
+  {
+    name: 'lunch_time',
+    description: 'Creates the daily number poll.',
+  },
+  {
+    name: 'result',
+    description: 'Admin command to announce the result and update scores.',
+    options: [
+      {
+        name: 'actual_number',
+        type: 3, // STRING type
+        description: 'The actual number for the day.',
+        required: true,
+      },
+    ],
+  },
+  {
+    name: 'score',
+    description: 'Check your current score.',
+  },
+  {
+    name: 'leaderboard',
+    description: 'See the top scores.',
+  },
+  {
+    name: 'stats',
+    description: 'Display users correct percentage'
+  }
+];
 
-const rest = new REST({ version: '10' }).setToken(process.env.DISCORD_TOKEN);
+const rest = new REST({ version: '10' }).setToken(token);
 
 (async () => {
-    try {
-        console.log('Started refreshing application (/) commands.');
-        await rest.put(
-            Routes.applicationCommands(process.env.CLIENT_ID), // If deploying globally
-            // If deploying to a specific guild for testing:
-            // Routes.applicationGuildCommands(process.env.CLIENT_ID, process.env.GUILD_ID),
-            { body: commands },
-        );
-        console.log('Successfully reloaded application (/) commands.');
-    } catch (error) {
-        console.error(error);
-    }
+  try {
+    console.log('Started refreshing application (/) commands.');
+
+    await rest.put(
+      Routes.applicationGuildCommands(clientId, guildId),
+      { body: commands },
+    );
+
+    console.log('Successfully reloaded application (/) commands.');
+  } catch (error) {
+    console.error(error);
+  }
 })();
